@@ -1,6 +1,5 @@
 import * as THREE from 'three';
 import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js';
-import nipplejs from 'nipplejs';
 
 let scene, camera, renderer, controls;
 let moveForward = false, moveBackward = false, moveLeft = false, moveRight = false, moveSprint = false;
@@ -11,16 +10,7 @@ let direction = new THREE.Vector3();
 let raycaster;
 const objects = []; 
 
-let isMobile = false;
-const _moveVector = new THREE.Vector3();
-const euler = new THREE.Euler(0, 0, 0, 'YXZ');
-let touchLookActive = false;
-let lastTouchX = 0;
-let lastTouchY = 0;
-
 const init = () => {
-    isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || window.innerWidth <= 768;
-
     scene = new THREE.Scene();
     scene.background = new THREE.Color(0x0a0806);
     scene.fog = new THREE.Fog(0x0a0806, 15, 65);  
@@ -42,7 +32,6 @@ const init = () => {
 
     const overlay = document.getElementById('ui-overlay');
     overlay.addEventListener('click', enterApp);
-    overlay.addEventListener('touchstart', enterApp);
 
     raycaster = new THREE.Raycaster();
 
@@ -71,85 +60,13 @@ const init = () => {
 
 function enterApp(e) {
     console.log("DEBUG: enterApp triggered");
-    if (isMobile) alert("DEBUG: Mobile Device Entry Detected");
 
     e.preventDefault();
     const overlay = document.getElementById('ui-overlay');
     overlay.classList.add('hidden');
     
-    if (isMobile) {
-        console.log("DEBUG: Activating mobile UI");
-        document.getElementById('mobile-ui').style.display = 'block';
-        initMobileControls();
-        controls.isLocked = true; 
-    } else {
-        console.log("DEBUG: Locking Pointer for Desktop");
-        controls.lock();
-    }
-}
-
-function initMobileControls() {
-    console.log("DEBUG: initMobileControls started");
-    
-    let joystickZone = document.getElementById('joystick-zone');
-    if (!joystickZone) {
-        joystickZone = document.createElement('div');
-        joystickZone.id = 'joystick-zone';
-        (document.getElementById('mobile-ui') || document.body).appendChild(joystickZone);
-    }
-
-    const manager = nipplejs.create({
-        zone: joystickZone,
-        mode: 'dynamic',
-        color: 'rgba(255,204,136,0.8)',
-        size: 100
-    });
-    
-    manager.on('move', (evt, data) => {
-        if (data.vector) {
-            moveForward = data.vector.y > 0.2;
-            moveBackward = data.vector.y < -0.2;
-            moveLeft = data.vector.x < -0.1;
-            moveRight = data.vector.x > 0.1;
-        }
-    });
-    manager.on('end', () => {
-        moveForward = moveBackward = moveLeft = moveRight = false;
-    });
-
-    document.getElementById('flashlight-btn').onclick = () => {
-        isFlashlightOn = !isFlashlightOn;
-        flashlight.intensity = isFlashlightOn ? 15 : 0;
-    };
-
-    document.getElementById('sprint-btn').onclick = () => {
-        moveSprint = !moveSprint;
-        document.getElementById('sprint-btn').classList.toggle('active', moveSprint);
-    };
-
-    console.log("DEBUG: Mobile event listeners attached");
-
-    renderer.domElement.addEventListener('touchstart', (e) => {
-        if (e.touches.length === 1) {
-            touchLookActive = true;
-            lastTouchX = e.touches[0].clientX;
-            lastTouchY = e.touches[0].clientY;
-        }
-    }, {passive: false});
-
-    renderer.domElement.addEventListener('touchmove', (e) => {
-        if (touchLookActive && e.touches.length === 1) {
-            const deltaX = e.touches[0].clientX - lastTouchX;
-            const deltaY = e.touches[0].clientY - lastTouchY;
-            euler.setFromQuaternion(camera.quaternion);
-            euler.y -= deltaX * 0.002;
-            euler.x -= deltaY * 0.002;
-            euler.x = Math.max(-Math.PI/2, Math.min(Math.PI/2, euler.x));
-            camera.quaternion.setFromEuler(euler);
-            lastTouchX = e.touches[0].clientX;
-            lastTouchY = e.touches[0].clientY;
-        }
-    }, {passive: false});
+    console.log("DEBUG: Locking Pointer for Desktop");
+    controls.lock();
 }
 
 document.addEventListener('keydown', (event) => {
@@ -196,21 +113,12 @@ function animate() {
     if (moveLeft || moveRight) velocity.x -= direction.x * speed;
     velocity.multiplyScalar(0.85);
 
-    const move = (distance, isForward) => {
-        _moveVector.setFromMatrixColumn(camera.matrix, 0); 
-        if (isForward) _moveVector.crossVectors(camera.up, _moveVector);
-        controls.getObject().position.addScaledVector(_moveVector, distance);
-    };
-
     const oldPosition = controls.getObject().position.clone();
 
-    if (isMobile) move(-velocity.x * delta * 10, false);
-    else controls.moveRight(-velocity.x * delta * 10);
-    
+    controls.moveRight(-velocity.x * delta * 10);
     checkCollision(oldPosition);
-    if (isMobile) move(-velocity.z * delta * 10, true);
-    else controls.moveForward(-velocity.z * delta * 10);
-
+    
+    controls.moveForward(-velocity.z * delta * 10);
     checkCollision(oldPosition);
 
     const pos = controls.getObject().position;

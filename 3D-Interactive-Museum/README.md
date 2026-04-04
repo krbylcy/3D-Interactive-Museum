@@ -1,14 +1,26 @@
-# 3D Interactive Museum
+# How to Run This Project
 
-A minimalist, high-end virtual gallery featuring architectural sculptures and geometric landscape art.
+Because the project is nested, please follow these steps to launch the 3D Museum:
 
-## Features
-- **Interactive Navigation**: WASD to walk, Mouse to look, Shift to sprint.
-- **Dynamic Lighting**: Dramatic warm "amber" spotlights with PBR materials.
-- **Atmospheric Effects**: ACES Filmic tone mapping and custom fog.
-- **Flashlight**: Press 'F' to toggle.
+1.  **Clone the Repository:**
+    ```bash
+    git clone https://github.com/krbylcy/3D-Interactive-Museum.git
+    cd 3D-Interactive-Museum
+    ```
 
-## Built With
-- [Three.js](https://threejs.org/)
-- Physically Based Rendering (PBR)
-- Unsplash Art API
+2.  **Enter the Project Directory:**
+    Crucial: The actual source code is in the subfolder.
+    ```bash
+    cd 3D-Interactive-Museum
+    ```
+
+3.  **Install Dependencies:**
+    ```bash
+    npm install
+    ```
+
+4.  **Launch the Interactive Museum:**
+    ```bash
+    npm run start
+    ```
+    Once the terminal says `VITE v... ready`, open http://localhost:5173 in your browser.
