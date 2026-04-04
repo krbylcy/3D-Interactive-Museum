@@ -44,10 +44,14 @@
 - [x] Add a physical door model to the entrance wall
 
 ## Phase 8: Atmospheric Lighting
-- [x] Implement Dramatic Warm Lighting (Amber/Incandescent)
-- [x] Deepen shadows by reducing ambient light intensity
+- [x] Implement Dim Warm Lighting (Atmospheric)
+- [x] Reduce global ambient light for a more dramatic feel
 
 ## Phase 9: Custom Furniture
 - [x] Add Low-profile Architectural White Bench (Side of the door placement)
 - [x] Change central sculpture to a polished metallic finish
 - [x] Change sculpture pedestals to a dark red color
+
+## Phase 10: Pre-Entry Instructions
+- [x] Add exit (ESC), movement (WASD), look (mouse), mobile instructions to entry overlay
+
